@@ -1,5 +1,5 @@
 import { changeBoard, nextHint, traceJourney } from "@/engine.ts";
-import type { Action, Board, EchoColor, Journey, KeyValueStore, Puzzle } from "@/types.ts";
+import type { Action, Board, KeyValueStore, Puzzle } from "@/types.ts";
 
 /** The next nudge for a board the caller knows is still unsolved. */
 export function hintFor(level: Puzzle, board: Board): Action {
@@ -12,15 +12,10 @@ export function hintFor(level: Puzzle, board: Board): Action {
   return hint;
 }
 
-interface MemoryStorage extends KeyValueStore {
-  store: Map<string, string>;
-}
-
-export function memoryStorage(): MemoryStorage {
+export function memoryStorage(): KeyValueStore {
   const store = new Map<string, string>();
 
   return {
-    store,
     getItem: (key: string) => store.get(key),
     setItem: (key: string, value: string) => {
       store.set(key, value);
@@ -28,13 +23,8 @@ export function memoryStorage(): MemoryStorage {
   };
 }
 
-export interface Solved {
-  board: Board;
-  moves: number;
-}
-
 /** Follows nudges until the board delivers, up to `limit` moves. */
-export function solveWithHints(level: Puzzle, start: Board, limit = 40): Solved {
+export function solveWithHints(level: Puzzle, start: Board, limit = 40): Board {
   let board = start;
   let moves = 0;
 
@@ -43,9 +33,5 @@ export function solveWithHints(level: Puzzle, start: Board, limit = 40): Solved 
     moves += 1;
   }
 
-  return { board, moves };
+  return board;
 }
-
-/** The echo colours a journey crosses, in order. */
-export const echoesCrossed = (journey: Journey): EchoColor[] =>
-  journey.steps.flatMap((step) => (step.via?.type === "echo" ? [step.via.echo] : []));

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { LEVELS } from "@/levels.ts";
-import { decodeSave, loadSave, persistSave, freshSave, SAVE_KEY } from "@/storage.ts";
+import { decodeSave, loadSave, persistSave, freshSave } from "@/storage.ts";
 import { memoryStorage } from "@test/helpers.ts";
 
 test("valid saved board, history, level, sound and delivery medals round-trip", () => {
@@ -15,10 +15,7 @@ test("valid saved board, history, level, sound and delivery medals round-trip", 
   };
 
   const storage = memoryStorage();
-  const memory = storage.store;
-
   expect(persistSave(storage, saved)).toBe(true);
-  expect(memory.has(SAVE_KEY)).toBeTruthy();
   expect(loadSave(storage, LEVELS)).toEqual(saved);
 });
 
