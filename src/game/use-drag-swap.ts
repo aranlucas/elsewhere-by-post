@@ -113,6 +113,7 @@ export function useDragSwap({ canMove, onSwap }: DragSwapOptions) {
     release.current = null;
 
     if (
+      event.detail !== 0 &&
       last &&
       event.timeStamp - last.time < 100 &&
       Math.hypot(event.clientX - last.x, event.clientY - last.y) < 3

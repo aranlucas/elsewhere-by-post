@@ -86,11 +86,13 @@ export function network(level: Puzzle, board: Board): Network {
 
   const echoPairs = [...new Set(level.cards.flatMap((card) => (card.echo ? [card.echo] : [])))];
 
+  const ports = board.map((tile) => new Set(portsFor(level, tile)));
+
   for (const [i, tile] of board.entries()) {
     const row = Math.floor(i / level.columns);
     const col = i % level.columns;
 
-    for (const dir of portsFor(level, tile)) {
+    for (const dir of ports[i]) {
       const nr = row + [-1, 0, 1, 0][dir];
       const nc = col + [0, 1, 0, -1][dir];
 
@@ -100,7 +102,7 @@ export function network(level: Puzzle, board: Board): Network {
 
       const j = nr * level.columns + nc;
 
-      if (portsFor(level, board[j]).includes((dir + 2) % 4)) {
+      if (ports[j].has((dir + 2) % 4)) {
         graph[i].push({ to: j, type: "road", direction: dir });
       }
     }
@@ -256,25 +258,23 @@ export function nextHint(level: Puzzle, board: Board): Action | null {
     return null;
   }
 
-  for (let i = 0; i < board.length; i++) {
-    if (definition(level, board[i].id).locked) {
-      continue;
-    }
+  const at = board.findIndex(
+    (tile, i) =>
+      !definition(level, tile.id).locked &&
+      (tile.id !== level.solution[i].id || tile.rotation !== level.solution[i].rotation),
+  );
 
-    if (board[i].id !== level.solution[i].id) {
-      return {
-        type: "swap",
-        at: i,
-        to: board.findIndex((tile) => tile.id === level.solution[i].id),
-      };
-    }
-
-    if (board[i].rotation !== level.solution[i].rotation) {
-      return { type: "rotate", at: i };
-    }
+  if (at === -1) {
+    return null;
   }
 
-  return null;
+  const targetId = level.solution[at].id;
+
+  if (board[at].id === targetId) {
+    return { type: "rotate", at };
+  }
+
+  return { type: "swap", at, to: board.findIndex((tile) => tile.id === targetId) };
 }
 
 export function remixBoard(level: Puzzle, seed: number): Board {

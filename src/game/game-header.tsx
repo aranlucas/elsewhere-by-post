@@ -36,10 +36,12 @@ export interface JourneyNavProps {
 }
 
 export function JourneyNav({ levels, current, completed }: JourneyNavProps) {
+  const completedIds = new Set(completed);
+
   return (
     <nav className="journeys" aria-label="Choose a journey">
       {levels.map((level, index) => {
-        const done = completed.includes(level.id);
+        const done = completedIds.has(level.id);
 
         return (
           <Link

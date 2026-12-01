@@ -138,19 +138,18 @@ export function Maker() {
       <main className="desk maker">
         <title>The Mapmaker’s Desk — Elsewhere, by Post</title>
         <MakerIntro />
-        <label className="map-title-label" htmlFor="map-title">
-          Your map’s title
-          <CommitInput
-            id="map-title"
-            maxLength={60}
-            value={map.title}
-            onCommit={(title) => {
-              draft.edit((candidate) => {
-                candidate.title = title;
-              });
-            }}
-          />
-        </label>
+        <CommitInput
+          labelClassName="map-title-label"
+          label="Your map’s title"
+          id="map-title"
+          maxLength={60}
+          value={map.title}
+          onCommit={(title) => {
+            draft.edit((candidate) => {
+              candidate.title = title;
+            });
+          }}
+        />
         <section className="maker-layout" aria-label="Map authoring desk">
           <RouteColumn
             level={authoredLevel(map)}

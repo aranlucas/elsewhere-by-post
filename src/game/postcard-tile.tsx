@@ -1,3 +1,4 @@
+import type { MouseEventHandler } from "react";
 import { PostcardArt } from "../art.tsx";
 import { classes } from "../classes.ts";
 import { compass } from "../directions.ts";
@@ -16,6 +17,7 @@ export interface PostcardTileProps {
   stamped: boolean;
   dragging: boolean;
   dropTarget: boolean;
+  onClickCapture: MouseEventHandler<HTMLButtonElement>;
   onSelect: (at: number) => void;
   onTurn: (at: number) => void;
 }
@@ -64,6 +66,7 @@ export function PostcardTile(props: PostcardTileProps) {
         aria-label={describe(card, tile, ports, echoActive)}
         aria-pressed={selected}
         disabled={busy}
+        onClickCapture={props.onClickCapture}
         onClick={() => {
           props.onSelect(at);
         }}
@@ -89,6 +92,7 @@ export function PostcardTile(props: PostcardTileProps) {
           data-at={at}
           aria-label={`Turn ${card.name} clockwise`}
           disabled={busy}
+          onClickCapture={props.onClickCapture}
           onClick={() => {
             props.onTurn(at);
           }}

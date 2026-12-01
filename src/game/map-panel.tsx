@@ -86,6 +86,8 @@ function MapTools({ busy, canUndo, canTurn, onUndo, onReset, onTurn }: MapToolsP
 
 export function MapPanel(props: MapPanelProps) {
   const { level, board, selected, trip, boardRef, stageRef, titleRef } = props;
+  const collectedIds = new Set(trip.collected);
+
   const { graph } = network(level, board);
   const selectedCard = selected === null ? null : definition(level, board[selected].id);
 
@@ -121,7 +123,6 @@ export function MapPanel(props: MapPanelProps) {
               "--rows": Math.ceil(board.length / level.columns),
             }}
             onPointerDown={trip.busy ? undefined : props.onPointerDown}
-            onClickCapture={props.onClickCapture}
           >
             {board.map((tile, at) => {
               const card = definition(level, tile.id);
@@ -138,9 +139,10 @@ export function MapPanel(props: MapPanelProps) {
                   busy={trip.busy}
                   visited={trip.journey?.steps.some((step) => step.at === at) ?? false}
                   active={trip.activeAt === at}
-                  stamped={trip.collected.includes(card.id)}
+                  stamped={collectedIds.has(card.id)}
                   dragging={props.drag?.from === at}
                   dropTarget={props.drag?.over === at}
+                  onClickCapture={props.onClickCapture}
                   onSelect={props.onSelect}
                   onTurn={props.onTurn}
                 />
