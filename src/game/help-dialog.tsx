@@ -41,10 +41,26 @@ export function HelpDialog({ ref }: HelpDialogProps) {
           when both arrows point the same way. Each pair can be crossed once per journey.
         </p>
       </div>
-      <p className="keyboard-guide">
-        <b>Keyboard:</b> Tab to a card; arrow keys move focus. Enter selects. R turns (Shift+R turns
-        back), U undoes, P sends, Escape clears selection. All actions also have buttons.
-      </p>
+      <details className="keyboard-guide">
+        <summary>Keyboard shortcuts</summary>
+        <dl>
+          <dt>Move between cards</dt>
+          <dd>Arrow keys</dd>
+          <dt>Select a card</dt>
+          <dd>Enter</dd>
+          <dt>Turn clockwise</dt>
+          <dd>R</dd>
+          <dt>Turn back</dt>
+          <dd>Shift + R</dd>
+          <dt>Undo a move</dt>
+          <dd>U</dd>
+          <dt>Send the courier</dt>
+          <dd>P</dd>
+          <dt>Clear selection</dt>
+          <dd>Escape</dd>
+        </dl>
+        <p>Tab to a card to begin. Every action also has a button.</p>
+      </details>
       <button type="button" className="send close-help" onClick={close}>
         Let’s get pleasantly lost <ArrowIcon />
       </button>
