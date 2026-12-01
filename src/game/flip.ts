@@ -28,6 +28,9 @@ export function captureFlip(
 }
 
 export function playFlip(container: HTMLElement, flip: Flip, board: Board): void {
+  const oldTiles = new Map(flip.oldBoard.map((tile) => [tile.id, tile]));
+  const newTiles = new Map(board.map((tile) => [tile.id, tile]));
+
   for (const element of tilesIn(container)) {
     const id = element.dataset.id ?? "";
     const previous = flip.rects.get(id);
@@ -46,8 +49,8 @@ export function playFlip(container: HTMLElement, flip: Flip, board: Board): void
       );
     }
 
-    const oldTile = flip.oldBoard.find((tile) => tile.id === id);
-    const newTile = board.find((tile) => tile.id === id);
+    const oldTile = oldTiles.get(id);
+    const newTile = newTiles.get(id);
 
     if (!oldTile || !newTile || oldTile.rotation === newTile.rotation) {
       continue;

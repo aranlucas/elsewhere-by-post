@@ -218,6 +218,8 @@ interface PostcardArtProps {
 }
 
 export function PostcardArt({ card, connectedPorts, echoActive }: PostcardArtProps) {
+  const connectedDirections = new Set(connectedPorts);
+
   const [base, accent] = card.echo === "coral" ? ["#ddd0c1", "#a36b58"] : palette[card.art];
 
   const landmark =
@@ -236,7 +238,7 @@ export function PostcardArt({ card, connectedPorts, echoActive }: PostcardArtPro
       {cloud}
       {card.ports.map((dir) => {
         const [x, y] = edge[dir];
-        const connected = connectedPorts.includes(dir);
+        const connected = connectedDirections.has(dir);
 
         return (
           <g key={dir}>

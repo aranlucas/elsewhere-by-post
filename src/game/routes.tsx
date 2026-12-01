@@ -40,3 +40,16 @@ export function JourneyRoute() {
 
   return <Journey key={levels[index].id} levels={levels} levelIndex={index} session={session} />;
 }
+
+export function JourneyError() {
+  return (
+    <main className="desk">
+      <h1>Couldn’t open this page</h1>
+      <p>Try loading the page again, or return to your journeys.</p>
+      <button type="button" onClick={() => window.location.reload()}>
+        Try again
+      </button>
+      <a href="/">Return to journeys</a>
+    </main>
+  );
+}

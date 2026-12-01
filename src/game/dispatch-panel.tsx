@@ -30,12 +30,14 @@ interface StampListProps {
 }
 
 function StampList({ level, collected }: StampListProps) {
+  const collectedIds = new Set(collected);
+
   return (
     <ul id="stamp-list" className="stamp-list" aria-label="Required postage stamps">
       {level.cards
         .filter((card) => card.stamp)
         .map((card) => {
-          const stamped = collected.includes(card.id);
+          const stamped = collectedIds.has(card.id);
 
           return (
             <li

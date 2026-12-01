@@ -127,20 +127,19 @@ export function CardSettings({ index, card, onEdit }: CardSettingsProps) {
           )}
         </select>
       </label>
-      <label className="field" htmlFor="card-name">
-        Postcard name
-        <CommitInput
-          key={index}
-          id="card-name"
-          maxLength={36}
-          value={card.name}
-          onCommit={(name) => {
-            onEdit((target) => {
-              target.name = name;
-            });
-          }}
-        />
-      </label>
+      <CommitInput
+        labelClassName="field"
+        label="Postcard name"
+        key={index}
+        id="card-name"
+        maxLength={36}
+        value={card.name}
+        onCommit={(name) => {
+          onEdit((target) => {
+            target.name = name;
+          });
+        }}
+      />
       <RoadsField ports={card.ports} onEdit={onEdit} />
       <div className="orientation">
         <span id="orientation-label">Facing {compass[card.rotation]}</span>
