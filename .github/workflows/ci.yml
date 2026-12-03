@@ -49,7 +49,7 @@ jobs:
             run: pnpm build
 
       - name: Install Playwright Chromium
-        run: pnpm exec playwright install --with-deps chromium
+        run: pnpm exec playwright install chromium
 
       - name: Browser playthroughs
         run: pnpm exec playwright test
@@ -57,7 +57,7 @@ jobs:
           PLAY_BROWSER_CHANNEL: chromium
 
       - name: Install e2e engine Chromium
-        run: pnpm exec e2e-web install chromium --with-deps
+        run: pnpm exec e2e-web install chromium
 
       - name: Deterministic e2e journeys
         run: pnpm test:journeys
@@ -96,7 +96,7 @@ jobs:
           git show 093fc9e:src/game/use-session.ts > src/game/use-session.ts
           git show 093fc9e:src/maker/maker.tsx > src/maker/maker.tsx
       - run: pnpm build
-      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright install --no-shell chromium
       - name: Require all four regressions to detect baseline defects
         env:
           PLAY_BROWSER_CHANNEL: chromium
