@@ -66,11 +66,14 @@ pnpm test        # engine, storage and custom-map unit tests
 pnpm test:e2e    # build, then Playwright against the production preview
 ```
 
-Browser tests use an installed Chrome by default, in an isolated profile. To use Playwright Chromium instead:
+Browser tests use an installed Chrome by default, in an isolated profile. On a fresh Linux machine, install the browser system libraries once with `pnpm exec playwright install-deps chromium`. To run both browser suites with CI's pinned Chromium builds:
 
 ```sh
 pnpm exec playwright install chromium
-PLAY_BROWSER_CHANNEL=chromium pnpm test:e2e
+pnpm exec e2e-web install chromium
+pnpm check
+CI=1 PLAY_BROWSER_CHANNEL=chromium pnpm exec playwright test
+CI=1 E2E_TELEMETRY_DISABLED=1 pnpm test:journeys
 ```
 
 CI runs these checks with Playwright Chromium, including offline and accessibility checks; it does not deploy.
