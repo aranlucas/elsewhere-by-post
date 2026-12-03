@@ -48,21 +48,21 @@ jobs:
           - name: Build
             run: pnpm build
 
-      - name: Install Playwright Chromium
-        run: pnpm exec playwright install chromium
+          - name: Install browser engines
+            run: |
+              pnpm exec playwright install chromium
+              pnpm exec e2e-web install chromium
 
-      - name: Browser playthroughs
-        run: pnpm exec playwright test
-        env:
-          PLAY_BROWSER_CHANNEL: chromium
+      - parallel:
+          - name: Browser playthroughs
+            run: pnpm exec playwright test
+            env:
+              PLAY_BROWSER_CHANNEL: chromium
 
-      - name: Install e2e engine Chromium
-        run: pnpm exec e2e-web install chromium
-
-      - name: Deterministic e2e journeys
-        run: pnpm test:journeys
-        env:
-          E2E_TELEMETRY_DISABLED: "1"
+          - name: Deterministic e2e journeys
+            run: pnpm test:journeys
+            env:
+              E2E_TELEMETRY_DISABLED: "1"
 
       - name: Upload browser evidence
         if: ${{ !cancelled() }}
