@@ -14,8 +14,8 @@ interface GameContext {
 
 /** Holds progress across journeys, so moving between them never reloads the save. */
 export function GameLayout() {
-  const { levels, save, saved } = useLoaderData<typeof loadGame>();
-  const session = useSession(browserStorage(), save, saved);
+  const { levels, save, readable, saved } = useLoaderData<typeof loadGame>();
+  const session = useSession(readable ? browserStorage() : null, save, saved);
 
   return (
     <>
