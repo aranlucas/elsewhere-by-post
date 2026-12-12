@@ -2,7 +2,7 @@ import type { MouseEvent, PointerEvent, ReactNode, RefObject } from "react";
 import { EnvelopeIcon, ResetIcon, TurnIcon, UndoIcon } from "../icons.tsx";
 import { classes } from "../classes.ts";
 import { definition, network } from "../engine.ts";
-import type { Board, Level } from "../types.ts";
+import type { Board, Direction, Level } from "../types.ts";
 import { PostcardTile } from "./postcard-tile.tsx";
 import type { Trip } from "./use-courier.ts";
 import type { DragState } from "./use-drag-swap.ts";
@@ -15,6 +15,7 @@ export interface MapPanelProps {
   selected: number | null;
   canUndo: boolean;
   trip: Trip;
+  unmatchedRoad?: Direction;
   drag: DragState | null;
   boardRef: RefObject<HTMLFieldSetElement | null>;
   stageRef: RefObject<HTMLDivElement | null>;
@@ -31,14 +32,19 @@ export interface MapPanelProps {
 
 interface MapLegendProps {
   echoes: boolean;
+  hasGap: boolean;
 }
 
-function MapLegend({ echoes }: MapLegendProps) {
+function MapLegend({ echoes, hasGap }: MapLegendProps) {
   return (
     <div className="map-legend">
-      <span>
-        <i className="legend-road" /> edge to edge
-      </span>
+      {hasGap ? (
+        <span>× unmatched road</span>
+      ) : (
+        <span>
+          <i className="legend-road" /> edge to edge
+        </span>
+      )}
       <span id="echo-legend">
         {echoes ? (
           <>
@@ -139,6 +145,7 @@ export function MapPanel(props: MapPanelProps) {
                   busy={trip.busy}
                   visited={trip.journey?.steps.some((step) => step.at === at) ?? false}
                   active={trip.activeAt === at}
+                  unmatchedRoad={trip.activeAt === at ? props.unmatchedRoad : undefined}
                   stamped={collectedIds.has(card.id)}
                   dragging={props.drag?.from === at}
                   dropTarget={props.drag?.over === at}
@@ -170,7 +177,10 @@ export function MapPanel(props: MapPanelProps) {
             <EnvelopeIcon />
           </div>
         </div>
-        <MapLegend echoes={level.requiredEchoes.length > 0} />
+        <MapLegend
+          echoes={level.requiredEchoes.length > 0}
+          hasGap={props.unmatchedRoad !== undefined}
+        />
         {props.overlay}
       </div>
       <MapTools

@@ -2,7 +2,7 @@ import type { MouseEventHandler } from "react";
 import { PostcardArt } from "../art.tsx";
 import { classes } from "../classes.ts";
 import { compass } from "../directions.ts";
-import type { Card, Edge, Tile } from "../types.ts";
+import type { Card, Direction, Edge, Tile } from "../types.ts";
 
 export interface PostcardTileProps {
   tile: Tile;
@@ -14,6 +14,7 @@ export interface PostcardTileProps {
   busy: boolean;
   visited: boolean;
   active: boolean;
+  unmatchedRoad?: Direction;
   stamped: boolean;
   dragging: boolean;
   dropTarget: boolean;
@@ -64,6 +65,7 @@ export function PostcardTile(props: PostcardTileProps) {
         className="tile-select"
         data-at={at}
         aria-label={describe(card, tile, ports, echoActive)}
+        aria-describedby={props.unmatchedRoad === undefined ? undefined : "status-detail"}
         aria-pressed={selected}
         disabled={busy}
         onClickCapture={props.onClickCapture}
@@ -76,6 +78,15 @@ export function PostcardTile(props: PostcardTileProps) {
             <PostcardArt card={card} connectedPorts={connected} echoActive={echoActive} />
           </span>
         </span>
+        {props.unmatchedRoad === undefined ? null : (
+          <span
+            className="road-gap"
+            aria-hidden="true"
+            style={{ rotate: `${props.unmatchedRoad * 90}deg` }}
+          >
+            <span>×</span>
+          </span>
+        )}
         <span className="tile-caption">
           <span>{card.name}</span>
           <span className="card-number">{String(at + 1).padStart(2, "0")}</span>

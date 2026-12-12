@@ -30,8 +30,8 @@ export function HelpDialog({ ref }: HelpDialogProps) {
           <b>Swap:</b> tap two postcards, or drag one onto another. Cards marked ⌖ are pinned.
         </li>
         <li>
-          <b>Send:</b> the courier follows connected roads. If a route is incomplete, it shows how
-          far it can get. Try as often as you like.
+          <b>Send:</b> the courier follows connected roads. If you see a × where the courier stops,
+          that road has no match. Try as often as you like.
         </li>
       </ol>
       <div className="echo-explainer">

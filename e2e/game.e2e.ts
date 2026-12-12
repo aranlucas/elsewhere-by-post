@@ -19,9 +19,13 @@ test("first visit teaches through feedback; keyboard turn, retry, undo, reset an
   await page.getByRole("button", { name: "Send the courier" }).click();
   await expect(page.getByRole("status")).toHaveText("A road is waiting to meet.");
   await expect(page.locator("#status-detail")).toContainText("Little lighthouse");
+  await expect(page.getByRole("button", { name: /^Departure\./u })).toHaveAccessibleDescription(
+    /east road from Departure has no match/u,
+  );
   await page.locator('.tile[data-at="1"] .tile-select').focus();
   await page.keyboard.press("r");
   await expect(page.locator("#moves")).toHaveText("1 move");
+  await expect(page.locator(".road-gap")).toHaveCount(0);
   await page.keyboard.press("r");
   await expect(page.locator("#moves")).toHaveText("2 moves");
   await page.keyboard.press("p");
@@ -34,6 +38,27 @@ test("first visit teaches through feedback; keyboard turn, retry, undo, reset an
   await page.getByRole("button", { name: "Reset", exact: true }).click();
   await expect(page.locator("#moves")).toHaveText("0 moves");
   await expect(page.getByRole("button", { name: "Undo U" })).toBeDisabled();
+});
+
+test("a failed send marks the rotated road at the last stop until the board changes", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/journeys/2");
+  await page.getByRole("button", { name: "Turn Pocket observatory clockwise" }).click();
+  const observatory = page.getByRole("button", { name: /^Pocket observatory\./u });
+  const marker = observatory.getByText("×", { exact: true });
+
+  await expect(marker).toHaveCount(0);
+  await page.getByRole("button", { name: "Send the courier" }).click();
+  await expect(marker).toBeVisible();
+  await expect(observatory).toHaveAccessibleDescription(
+    /north road from Pocket observatory has no match.*Upside-down windmill/u,
+  );
+  await snapshot(page, "mobile-unmatched-road");
+  await page.keyboard.press("u");
+  await expect(marker).toHaveCount(0);
+  await expect(observatory).toHaveAccessibleDescription("");
 });
 
 test("all six maps deliver through pointer controls, echoes render, and progress persists", async ({

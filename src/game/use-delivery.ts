@@ -24,9 +24,9 @@ export function useDelivery({ stageRef, levelCount, markDelivered, play }: Deliv
     setStatus(next);
   }
 
-  function arrive(level: Level, journey: Journey, collected: string[]) {
+  function arrive(level: Level, board: Board, journey: Journey, collected: string[]) {
     if (!journey.success) {
-      setStatus(retryStatus(level, journey));
+      setStatus(retryStatus(level, board, journey));
 
       return;
     }
@@ -55,7 +55,7 @@ export function useDelivery({ stageRef, levelCount, markDelivered, play }: Deliv
         play(520 + count * 65, 0.16);
       },
       onArrive: (collected) => {
-        arrive(level, journey, collected);
+        arrive(level, board, journey, collected);
       },
     });
   }

@@ -64,6 +64,7 @@ export function Journey(setup: JourneySetup) {
             selected={game.selected}
             canUndo={game.canUndo}
             trip={trip}
+            unmatchedRoad={game.status.unmatchedRoad}
             drag={drag.drag}
             boardRef={game.boardRef}
             stageRef={game.stageRef}
