@@ -2,7 +2,7 @@ import { AxeBuilder } from "@axe-core/playwright";
 import { writeFile } from "node:fs/promises";
 import { LEVELS } from "@/levels.ts";
 import { SAVE_KEY } from "@/storage.ts";
-import { expect, test } from "@e2e/fixtures.ts";
+import { boxOf, expect, test } from "@e2e/fixtures.ts";
 import {
   AXE_TAGS,
   DELIVERED,
@@ -93,7 +93,15 @@ test.describe("touch device", () => {
     await page.getByRole("button", { name: "Send the courier" }).tap();
     await expect(page.getByRole("status")).toHaveText(DELIVERED);
 
-    for (const index of [1, 2, 3, 4, 5]) {
+    // Tap in place so locator auto-scrolling cannot move Next out from under Send.
+    const next = page.getByRole("button", { name: "Next postcard" });
+    await expect(next).toBeInViewport({ ratio: 1 });
+    const { x, y, width, height } = await boxOf(next);
+    await page.touchscreen.tap(x + width / 2, y + height / 2);
+    await expect(page.getByRole("heading", { name: LEVELS[1].title })).toBeVisible();
+    await solveJourney(page, LEVELS[1], "tap");
+
+    for (const index of [2, 3, 4, 5]) {
       await openAndSolve(page, index, "tap");
     }
 
