@@ -253,6 +253,28 @@
 .play .art-window {
   border-radius: 7px;
 }
+.play .tile-select {
+  position: relative;
+}
+.play .road-gap {
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 1;
+  pointer-events: none;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+.play .road-gap span {
+  width: 22px;
+  translate: 0 -25%;
+  text-align: center;
+  font: bold 18px/22px sans-serif;
+  color: var(--cream);
+  background: var(--rust-deep);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--cream);
+}
 .play .tile-caption {
   padding: 8px 2px 1px;
   font-size: 14px;
@@ -657,6 +679,12 @@
   .play .tile {
     padding: 5px;
     border-radius: 9px;
+  }
+  .play .road-gap span {
+    width: 16px;
+    translate: 0 -50%;
+    font-size: 15px;
+    line-height: 16px;
   }
   .play .tile-caption {
     font-size: 11px;

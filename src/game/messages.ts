@@ -1,11 +1,12 @@
-import { definition } from "../engine.ts";
+import { definition, portsFor } from "../engine.ts";
 import { compass } from "../directions.ts";
-import type { Action, Board, Journey, Level } from "../types.ts";
+import type { Action, Board, Direction, Journey, Level } from "../types.ts";
 
 export interface Status {
   text: string;
   detail: string;
   mood: "" | "success" | "retry";
+  unmatchedRoad?: Direction;
 }
 
 export const status = (text: string, detail = "", mood: Status["mood"] = ""): Status => ({
@@ -35,27 +36,54 @@ export function deliveredStatus(journey: Journey, stamps: number): Status {
   );
 }
 
-export function retryStatus(level: Level, journey: Journey): Status {
+const list = new Intl.ListFormat("en");
+
+export function retryStatus(level: Level, board: Board, journey: Journey): Status {
   const missing = journey.missing.map((id) => definition(level, id).name);
+  const postage = missing.length ? `Missing postage from ${list.format(missing)}.` : "";
+  const echoes = journey.missingEchoes.map((color) => `the ${color} echo`);
+  const crossing = echoes.length ? `Cross ${list.format(echoes)} before delivery.` : "";
+  const remaining = [postage, crossing].filter(Boolean).join(" ");
+
+  if (journey.reachedGoal) {
+    return status("Delivery came too soon.", `The journey ends at delivery. ${remaining}`, "retry");
+  }
+
+  const stop = journey.steps.at(-1);
+
+  if (!stop) {
+    throw new Error("A journey must include departure");
+  }
+
+  const tile = board[stop.at];
+  const card = definition(level, tile.id);
+  const edges = journey.graph[stop.at];
   const text = journey.steps.length === 1 ? "A road is waiting to meet." : "Nearly somewhere.";
 
-  if (missing.length > 0) {
+  if (card.echo && !edges.some((edge) => edge.type === "echo")) {
     return status(
       text,
-      `Still need: ${missing.join(", ")}. Turn or swap a postcard, then try again.`,
+      `The ${card.echo} echo arrows point different ways. ${postage}`.trim(),
       "retry",
     );
   }
 
-  if (journey.missingEchoes.length > 0) {
-    return status(
-      text,
-      `Use the ${journey.missingEchoes.join(" and ")} echo on the journey. Align its arrows.`,
-      "retry",
-    );
+  const unmatchedRoad = portsFor(level, tile).find(
+    (dir) => !edges.some((edge) => edge.type === "road" && edge.direction === dir),
+  );
+
+  const next = remaining || "All stamps collected. Delivery is still out of reach.";
+
+  if (unmatchedRoad === undefined) {
+    return status(text, `The courier stopped at ${card.name}. ${next}`, "retry");
   }
 
-  return status(text, "The stamps are collected. Now connect the last road to delivery.", "retry");
+  return {
+    text,
+    detail: `The ${compass[unmatchedRoad]} road from ${card.name} has no match. ${next}`,
+    mood: "retry",
+    unmatchedRoad,
+  };
 }
 
 export function deliveryNote(level: Level, allDelivered: boolean): string {

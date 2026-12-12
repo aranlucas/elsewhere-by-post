@@ -109,7 +109,9 @@ export function DispatchPanel(props: DispatchPanelProps) {
         <output id="status" aria-live="polite" aria-atomic="true" data-mood={status.mood}>
           {status.text}
         </output>
-        <p id="status-detail">{status.detail}</p>
+        <p id="status-detail" aria-live="polite">
+          {status.detail}
+        </p>
       </div>
       <div className="hint-area">
         <button

@@ -42,7 +42,9 @@ Each journey has its own URL: `/journeys/1` to `/journeys/6`, and `/journeys/you
 | Clear selection     | Tap selected card                           | Escape                           |
 | Reset               | Reset                                       | Focus the Reset button and Enter |
 
-The courier follows a legal route that visits every stamp and uses each required echo. Failed attempts show a partial journey and name what is missing. There is no clock or failure penalty. Nudges offer a clue and optional one-card assistance; they remain undoable. After delivery, Shuffle offers another recoverable arrangement of that map.
+The courier follows a legal route that visits every stamp and uses each required echo. Failed attempts show a partial journey and name what is missing. A × at the courier’s last stop marks a road with no matching edge. Delivery ends the trip, so collect all stamps and cross each required echo first.
+
+There is no clock or failure penalty. Nudges offer a clue and optional one-card assistance. You can undo them. After delivery, Shuffle offers another recoverable arrangement of that map.
 
 ## Make your own little world
 
