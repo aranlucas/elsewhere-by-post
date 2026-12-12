@@ -1,4 +1,5 @@
 import { test, expect } from "@e2e/fixtures.ts";
+import { openJourney, shownBoard } from "@e2e/play.ts";
 import { exampleMap } from "@/custom-map.ts";
 import { LEVELS } from "@/levels.ts";
 import { decodeSave, SAVE_KEY } from "@/storage.ts";
@@ -18,8 +19,10 @@ test("failed navigation save stays unavailable offline and recovers online", asy
       Storage.prototype.setItem = original;
     });
   });
-  await page.getByRole("link", { name: /^Journey 2:/u }).click();
+  await openJourney(page, 1);
   await expect(page.locator("#save-status")).toContainText("Saving is unavailable");
+  await page.getByRole("button", { name: "Turn Pocket observatory clockwise" }).click();
+  await expect(page.locator("#moves")).toHaveText("1 move");
   await page.evaluate(() => window.dispatchEvent(new Event("offline")));
   await expect(page.locator("#save-status")).toContainText("Saving is unavailable");
   await page.evaluate(() => {
@@ -32,6 +35,9 @@ test("failed navigation save stays unavailable offline and recovers online", asy
   expect(decodeSave(raw, LEVELS).levelIndex).toBe(1);
   await page.goto("/");
   await expect(page).toHaveURL(/\/journeys\/2$/u);
+  await expect(page.locator("#moves")).toHaveText("1 move");
+  await page.keyboard.press("u");
+  await expect.poll(() => shownBoard(page)).toEqual(LEVELS[1].initial);
 });
 
 test("blocked storage never claims a saved desk after going offline", async ({ page }) => {

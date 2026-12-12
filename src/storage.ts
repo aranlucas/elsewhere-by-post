@@ -13,7 +13,7 @@ const historyEntrySchema = z.object({ board: boardSchema, moves: z.int().min(0) 
 
 const levelSaveSchema = z.object({
   board: boardSchema,
-  moves: z.int().min(0).max(99999).catch(0),
+  moves: z.int().min(0).catch(0),
   history: z.array(historyEntrySchema.nullable().catch(null)).catch([]),
 });
 
@@ -76,14 +76,6 @@ export function decodeSave(raw: string | null | undefined, levels: Level[]): Sav
   return fresh;
 }
 
-export function loadSave(storage: KeyValueStore | null, levels: Level[]): SaveData {
-  try {
-    return storage ? decodeSave(storage.getItem(SAVE_KEY), levels) : freshSave();
-  } catch {
-    return freshSave();
-  }
-}
-
 export function persistSave(storage: KeyValueStore | null, save: SaveData): boolean {
   try {
     if (!storage) {
@@ -95,5 +87,17 @@ export function persistSave(storage: KeyValueStore | null, save: SaveData): bool
     return true;
   } catch {
     return false;
+  }
+}
+
+/** Check that progress can be saved only after reading the existing desk. */
+export function openSave(storage: KeyValueStore | null, levels: Level[]) {
+  try {
+    const save = decodeSave(storage?.getItem(SAVE_KEY), levels);
+
+    return { save, readable: storage !== null, saved: persistSave(storage, save) };
+  } catch {
+    // A failed read can hide existing progress. Keep this visit in memory.
+    return { save: freshSave(), readable: false, saved: false };
   }
 }

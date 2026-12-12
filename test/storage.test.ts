@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { LEVELS } from "@/levels.ts";
-import { decodeSave, loadSave, persistSave, freshSave } from "@/storage.ts";
+import { decodeSave, openSave, persistSave, freshSave, SAVE_KEY } from "@/storage.ts";
 import { memoryStorage } from "@test/helpers.ts";
 
 test("valid saved board, history, level, sound and delivery medals round-trip", () => {
@@ -16,7 +16,7 @@ test("valid saved board, history, level, sound and delivery medals round-trip", 
 
   const storage = memoryStorage();
   expect(persistSave(storage, saved)).toBe(true);
-  expect(loadSave(storage, LEVELS)).toEqual(saved);
+  expect(openSave(storage, LEVELS)).toEqual({ save: saved, readable: true, saved: true });
 });
 
 test("corrupt, old, unavailable and quota-limited storage is safe", () => {
@@ -33,9 +33,54 @@ test("corrupt, old, unavailable and quota-limited storage is safe", () => {
     },
   };
 
-  expect(loadSave(blocked, LEVELS)).toEqual(freshSave());
+  expect(openSave(blocked, LEVELS)).toEqual({ save: freshSave(), readable: false, saved: false });
   expect(persistSave(blocked, freshSave())).toBe(false);
-  expect(loadSave(null, LEVELS)).toEqual(freshSave());
+  expect(openSave(null, LEVELS)).toEqual({ save: freshSave(), readable: false, saved: false });
+});
+
+test("a failed read cannot overwrite a delivered route even when writes work", () => {
+  const storage = memoryStorage();
+  const level = LEVELS[0];
+
+  const raw = JSON.stringify({
+    version: 1,
+    completed: [level.id],
+    levels: { [level.id]: { board: level.solution, moves: 2 } },
+  });
+
+  storage.setItem(SAVE_KEY, raw);
+
+  const visit = openSave(
+    {
+      ...storage,
+      getItem: () => {
+        throw new Error("Read blocked");
+      },
+    },
+    LEVELS,
+  );
+
+  expect(visit).toEqual({ save: freshSave(), readable: false, saved: false });
+  expect(storage.getItem(SAVE_KEY)).toBe(raw);
+});
+
+test("a six-digit move count survives reloading without dropping behind Undo", () => {
+  const level = LEVELS[0];
+
+  const raw = JSON.stringify({
+    version: 1,
+    levels: {
+      [level.id]: {
+        board: level.solution,
+        moves: 100_000,
+        history: [{ board: level.initial, moves: 99_999 }],
+      },
+    },
+  });
+
+  const restored = decodeSave(raw, LEVELS).levels[level.id];
+  expect(restored.moves).toBe(100_000);
+  expect(restored.history[0].moves).toBe(99_999);
 });
 
 test("bad slots, levels, completions and history cannot poison a saved desk", () => {
