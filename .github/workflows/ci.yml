@@ -53,16 +53,16 @@ jobs:
               pnpm exec playwright install chromium
               pnpm exec e2e-web install chromium
 
-      - parallel:
-          - name: Browser playthroughs
-            run: pnpm exec playwright test
-            env:
-              PLAY_BROWSER_CHANNEL: chromium
+      # Vite permits one preview server per project, even on different ports.
+      - name: Browser playthroughs
+        run: pnpm exec playwright test
+        env:
+          PLAY_BROWSER_CHANNEL: chromium
 
-          - name: Deterministic e2e journeys
-            run: pnpm test:journeys
-            env:
-              E2E_TELEMETRY_DISABLED: "1"
+      - name: Deterministic e2e journeys
+        run: pnpm test:journeys
+        env:
+          E2E_TELEMETRY_DISABLED: "1"
 
       - name: Upload browser evidence
         if: ${{ !cancelled() }}
