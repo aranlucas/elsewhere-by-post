@@ -51,10 +51,9 @@ jobs:
               pnpm build
               pnpm exec cf deploy --dry-run --prebuilt --mode production --worker elsewhere-by-post
 
-          - name: Install browser engines
-            run: |
-              pnpm exec playwright install --no-shell chromium
-              pnpm exec e2e-web install chromium
+          # The journey runner installs its matching headless shell on demand.
+          - name: Install Playwright Chromium
+            run: pnpm exec playwright install --no-shell chromium
 
       # Vite permits one preview server per project, even on different ports.
       - name: Browser playthroughs
