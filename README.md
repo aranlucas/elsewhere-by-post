@@ -68,17 +68,9 @@ pnpm test        # engine, storage and custom-map unit tests
 pnpm test:e2e    # build, then Playwright against the production preview
 ```
 
-Browser tests use an installed Chrome by default, in an isolated profile. On a fresh Linux machine, install the browser system libraries once with `pnpm exec playwright install-deps chromium`. To run both browser suites with CI's pinned Chromium builds:
+Browser tests use an installed Chrome by default, in an isolated profile. On a fresh Linux machine, install the browser system libraries once with `pnpm exec playwright install-deps chromium`.
 
-```sh
-pnpm exec playwright install --no-shell chromium
-pnpm exec e2e-web install chromium
-pnpm check
-CI=1 PLAY_BROWSER_CHANNEL=chromium pnpm exec playwright test
-CI=1 E2E_TELEMETRY_DISABLED=1 pnpm test:journeys
-```
-
-CI runs these checks with Playwright Chromium, including offline and accessibility checks; it does not deploy.
+Run `pnpm check:ci` for the full local CI suite (about a minute with cached browsers). It runs `pnpm check`, checks the production build with a Cloudflare deploy dry run, installs both Chromium builds, then runs Playwright and the deterministic journeys. It does not deploy, test a live Worker or upload evidence.
 
 `pnpm test:journeys` uses the real [e2e](https://github.com/tester-army/e2e) runner and `@e2e-dev/web` against the production preview after building. The deterministic mapmaker journey validates edits, undo, publication, hint-assisted solving, courier delivery and durable completion after reload. It needs no model or credentials. CI retains reports and failure traces. See [the reliability audit](docs/reliability-audit.md) for findings and baseline reproduction evidence.
 

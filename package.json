@@ -16,6 +16,7 @@
     "test": "vitest run",
     "test:e2e": "pnpm build && playwright test",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "check:ci": "pnpm check && cf deploy --dry-run --prebuilt --mode production --worker elsewhere-by-post && playwright install --no-shell chromium && e2e-web install chromium && CI=1 PLAY_BROWSER_CHANNEL=chromium playwright test && CI=1 E2E_TELEMETRY_DISABLED=1 pnpm test:journeys",
     "deploy": "cf deploy",
     "lint:fix": "oxlint --fix",
     "test:journeys": "e2e run"
