@@ -59,3 +59,5 @@ minimumReleaseAgeExclude:
 
 overrides:
   "ws@>=8.0.0 <8.23.2": "^8.23.2"
+  # Workbox pins glob 11, which lacks the cancellation and minimatch fixes.
+  "workbox-build@7.4.1>glob": "15.0.9"

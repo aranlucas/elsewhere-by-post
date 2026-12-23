@@ -71,7 +71,7 @@ pnpm test:e2e    # build, then Playwright against the production preview
 Browser tests use an installed Chrome by default, in an isolated profile. On a fresh Linux machine, install the browser system libraries once with `pnpm exec playwright install-deps chromium`. To run both browser suites with CI's pinned Chromium builds:
 
 ```sh
-pnpm exec playwright install chromium
+pnpm exec playwright install --no-shell chromium
 pnpm exec e2e-web install chromium
 pnpm check
 CI=1 PLAY_BROWSER_CHANNEL=chromium pnpm exec playwright test
@@ -90,6 +90,6 @@ The app uses [Cloudflare Workers Static Assets](https://developers.cloudflare.co
 pnpm run deploy   # cf deploy builds and deploys; plain pnpm deploy is a pnpm built-in
 ```
 
-For Workers Builds, the build command is `pnpm run build`, followed by the production deploy command `pnpm exec cf deploy --prebuilt --mode production`. The pull-request preview command is `pnpm exec cf previews deploy`.
+For Workers Builds, the build command is `pnpm run build`, followed by the production deploy command `pnpm exec cf deploy --prebuilt --mode production`. Plain `cf deploy` would build again. Keep the pull-request preview command as `pnpm exec cf previews deploy` so it creates its own preview output. The production build is marked `isPreview: false`.
 
 See [the roadmap](ROADMAP.md) for planned player and mapmaker improvements.
