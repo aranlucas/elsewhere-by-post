@@ -40,6 +40,7 @@ test("edit, validate, undo, save, export, import and play a user-authored map", 
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(imported)),
   });
+  await page.getByRole("button", { name: "Replace draft" }).click();
   await expect(page.getByLabel("Your map’s title")).toHaveValue(imported.title);
   await snapshot(page, "desktop-mapmaker");
 
@@ -72,6 +73,41 @@ test("edit, validate, undo, save, export, import and play a user-authored map", 
   await expect(page.getByRole("heading", { name: "Places trade places" })).toBeVisible();
 });
 
+test("import preview preserves the draft until acceptance and supports undo", async ({ page }) => {
+  await page.goto("/maker");
+  const title = page.getByLabel("Your map’s title");
+  await title.fill("My unfinished map");
+  await title.blur();
+  const upload = page.getByLabel("Import postcard JSON");
+  const imported = exampleMap();
+  imported.cards[1].name = "Sunrise station";
+
+  const file = {
+    name: "station.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(imported)),
+  };
+
+  await upload.setInputFiles(file);
+  const preview = page.getByRole("dialog", { name: imported.title });
+  await expect(preview).toContainText("Sunrise station");
+  await expect(preview).toContainText("A legal journey");
+  await expect(title).toHaveValue("My unfinished map");
+  await preview.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.locator("dialog")).toHaveCount(0);
+  await page.reload();
+  await expect(title).toHaveValue("My unfinished map");
+  await upload.setInputFiles(file);
+  await preview.getByRole("button", { name: "Replace draft" }).click();
+  await expect(title).toHaveValue(imported.title);
+  await expect(
+    page.getByRole("button", { name: "Edit postcard 2: Sunrise station" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Undo edit" }).click();
+  await page.reload();
+  await expect(title).toHaveValue("My unfinished map");
+});
+
 test("malformed and oversized imports keep the current map; imported text cannot create markup", async ({
   page,
 }) => {
@@ -84,6 +120,7 @@ test("malformed and oversized imports keep the current map; imported text cannot
       buffer,
     });
     await expect(page.locator("#maker-notice")).toContainText("Import kept your current map");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.getByLabel("Your map’s title")).toHaveValue(exampleMap().title);
   }
 
@@ -94,8 +131,12 @@ test("malformed and oversized imports keep the current map; imported text cannot
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(map)),
   });
+  await expect(page.getByRole("dialog")).toContainText(map.cards[1].name);
+  await page.getByRole("button", { name: "Replace draft" }).click();
   await expect(page.locator(".tile-caption b")).toHaveCount(0);
-  await expect(page.locator('.tile[data-at="1"] .tile-caption')).toContainText(map.cards[1].name);
+  await expect(page.locator('#maker-board .tile[data-at="1"] .tile-caption')).toContainText(
+    map.cards[1].name,
+  );
   await page.getByRole("button", { name: "Shuffle & play my map" }).click();
   await expect(page.locator(".tile-caption b")).toHaveCount(0);
   await expect(page.locator(".stamp-chip b")).toHaveCount(0);

@@ -1,3 +1,7 @@
+## Verification
+
+Run `pnpm check:ci` (about a minute with cached browsers). It runs `pnpm check`, the Cloudflare production dry run, both Chromium installs, Playwright and journeys. It does not deploy, test a live Worker or upload evidence.
+
 ## Scripts: native first
 
 Before adding a script file (`scripts/`, `bin/`, `tools/`, root `*.sh|*.py|*.mjs`) or a package script that runs one, take the first rung that works:
