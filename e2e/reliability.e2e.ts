@@ -95,6 +95,7 @@ for (const newer of ["edit", "import"] as const) {
         mimeType: "application/json",
         buffer: Buffer.from(JSON.stringify(map)),
       });
+      await page.getByRole("button", { name: "Replace draft" }).click();
     }
 
     await expect(title).toHaveValue("My latest world");

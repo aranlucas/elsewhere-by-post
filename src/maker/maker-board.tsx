@@ -7,10 +7,10 @@ import type { Journey } from "../types.ts";
 
 export interface MakerBoardProps {
   level: AuthoredLevel;
-  selected: number;
-  preview: Journey | null;
-  boardRef: RefObject<HTMLFieldSetElement | null>;
-  onSelect: (index: number) => void;
+  selected?: number;
+  preview?: Journey | null;
+  boardRef?: RefObject<HTMLFieldSetElement | null>;
+  onSelect?: (index: number) => void;
 }
 
 export function MakerBoard({ level, selected, preview, boardRef, onSelect }: MakerBoardProps) {
@@ -18,10 +18,11 @@ export function MakerBoard({ level, selected, preview, boardRef, onSelect }: Mak
 
   return (
     <fieldset
-      id="maker-board"
+      id={onSelect ? "maker-board" : undefined}
+      disabled={!onSelect}
       ref={boardRef}
       className="board"
-      aria-label="Select a postcard to edit"
+      aria-label={onSelect ? "Select a postcard to edit" : "Imported layout"}
       tabIndex={-1}
       style={{ "--columns": level.columns }}
     >
@@ -43,10 +44,10 @@ export function MakerBoard({ level, selected, preview, boardRef, onSelect }: Mak
               type="button"
               className="tile-select"
               data-at={index}
-              aria-label={`Edit postcard ${index + 1}: ${card.name}`}
+              aria-label={onSelect ? `Edit postcard ${index + 1}: ${card.name}` : card.name}
               aria-pressed={selected === index}
               onClick={() => {
-                onSelect(index);
+                onSelect?.(index);
               }}
             >
               <span className="art-window">

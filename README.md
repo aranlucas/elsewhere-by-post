@@ -52,7 +52,7 @@ Open `/maker`, or use “Make your own map” in the game footer. Edit the six p
 
 Shuffle & play saves a custom journey on this device and adds a “Yours” postcard to the game. A nudge restores one part of the authored solution. Some maps may still be connected after shuffling; validation promises solvability, not difficulty or uniqueness. A new shuffle starts fresh custom progress while preserving the built-in journeys.
 
-The editor saves a local draft and supports undo, including after import. Export downloads the map design as JSON, without game progress. Import accepts at most 32 KiB and exactly six cards with built-in landmarks. Malformed imports preserve the current draft; names remain literal text, unknown fields are stripped, and maps cannot load scripts or external assets. An unsolved layout can remain a local draft, but cannot be played or exported. If storage is blocked, a valid map can still be exported.
+The editor saves a local draft and supports undo, including after import. Export downloads the map design as JSON, without game progress. Import accepts at most 32 KiB and exactly six cards with built-in landmarks. Preview the layout and route before choosing Replace draft or Cancel. Malformed imports preserve the current draft; names remain literal text, unknown fields are stripped, and maps cannot load scripts or external assets. An unsolved layout can remain a local draft, but cannot be played or exported. If storage is blocked, a valid map can still be exported.
 
 ## Local saves and offline play
 

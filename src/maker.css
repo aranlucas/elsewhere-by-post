@@ -209,3 +209,6 @@
 .maker .import-label input {
   min-height: 44px;
 }
+#import-title {
+  overflow-wrap: anywhere;
+}

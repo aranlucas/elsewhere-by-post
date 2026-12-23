@@ -17,6 +17,7 @@ import { useGridArrows } from "../hooks.ts";
 import "../maker.css";
 import { CardSettings } from "./card-settings.tsx";
 import { CommitInput } from "./commit-input.tsx";
+import { MakerBoard } from "./maker-board.tsx";
 import { MakerIntro } from "./maker-intro.tsx";
 import { downloadMap, readMapFile } from "./map-file.ts";
 import { PublishPanel } from "./publish-panel.tsx";
@@ -43,7 +44,8 @@ function DraftFooter({ saved }: DraftFooterProps) {
   );
 }
 
-function useImportVersion(map: PostcardMap) {
+function useMapImport(map: PostcardMap, setNotice: (message: string) => void) {
+  const [pending, setPending] = useState<PostcardMap | null>(null);
   const importVersion = useRef(0);
 
   // An import may finish only while its original draft is still current.
@@ -54,10 +56,66 @@ function useImportVersion(map: PostcardMap) {
     [map],
   );
 
-  return {
-    begin: () => ++importVersion.current,
-    isCurrent: (version: number) => version === importVersion.current,
-  };
+  async function importMap(event: ChangeEvent<HTMLInputElement>) {
+    const input = event.target;
+    const file = input.files?.[0];
+
+    if (!file) {
+      return;
+    }
+
+    input.value = "";
+    const version = ++importVersion.current;
+
+    try {
+      const imported = await readMapFile(file);
+
+      if (version === importVersion.current) {
+        setPending(imported);
+      }
+    } catch (error) {
+      if (version === importVersion.current) {
+        setNotice(
+          `Import kept your current map. ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
+    }
+  }
+
+  return { pending, setPending, importMap };
+}
+
+interface ImportPreviewProps {
+  pending: PostcardMap;
+  onClose: (accepted: boolean) => void;
+}
+
+function ImportPreview({ pending, onClose }: ImportPreviewProps) {
+  return (
+    <dialog
+      aria-labelledby="import-title"
+      ref={(dialog) => dialog?.showModal()}
+      onClose={(event) => onClose(event.currentTarget.returnValue === "replace")}
+    >
+      <p className="eyebrow">Import preview</p>
+      <h2 id="import-title">{pending.title}</h2>
+      <MakerBoard level={authoredLevel(pending)} />
+      <p>Collect every stamp and cross each echo pair once before delivery.</p>
+      <p>{validateMap(pending).message}</p>
+      <p>
+        This replaces your draft. Your playable map and progress stay unchanged until you shuffle
+        and play.
+      </p>
+      <form method="dialog" className="map-tools">
+        <button className="tool" type="submit" value="cancel">
+          Cancel
+        </button>
+        <button className="send" type="submit" value="replace">
+          Replace draft
+        </button>
+      </form>
+    </dialog>
+  );
 }
 
 export function Maker() {
@@ -69,7 +127,7 @@ export function Maker() {
   const boardRef = useRef<HTMLFieldSetElement>(null);
   const { map, setNotice } = draft;
   const validation = validateMap(map);
-  const imports = useImportVersion(map);
+  const { pending, setPending, importMap } = useMapImport(map, setNotice);
 
   function checkRoute() {
     draft.setPreview(validation.journey);
@@ -100,32 +158,6 @@ export function Maker() {
     setNotice(
       "A little world, packed as JSON. It contains your map design, not your game progress.",
     );
-  }
-
-  async function importMap(event: ChangeEvent<HTMLInputElement>) {
-    const input = event.target;
-    const file = input.files?.[0];
-
-    if (!file) {
-      return;
-    }
-
-    input.value = "";
-    const version = imports.begin();
-
-    try {
-      const imported = await readMapFile(file);
-
-      if (imports.isCurrent(version)) {
-        draft.replace(imported, "Map imported. Check its route before export or play.");
-      }
-    } catch (error) {
-      if (imports.isCurrent(version)) {
-        setNotice(
-          `Import kept your current map. ${error instanceof Error ? error.message : String(error)}`,
-        );
-      }
-    }
   }
 
   useGridArrows(boardRef, MAP_COLUMNS, MAP_CARD_COUNT);
@@ -184,6 +216,18 @@ export function Maker() {
             />
           </aside>
         </section>
+        {pending && (
+          <ImportPreview
+            pending={pending}
+            onClose={(accepted) => {
+              if (accepted) {
+                draft.replace(pending, "Map imported. Undo edit brings your previous map back.");
+              }
+
+              setPending(null);
+            }}
+          />
+        )}
         <DraftFooter saved={draft.saved} />
       </main>
     </>
