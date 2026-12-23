@@ -15,7 +15,7 @@ export default defineConfig({
   reporter: [["list"], ["json", { outputFile: "evidence/browser-results.json" }]],
   use: {
     baseURL: `http://127.0.0.1:${port}`,
-    channel: process.env.PLAY_BROWSER_CHANNEL ?? "chrome",
+    channel: process.env.PLAY_BROWSER_CHANNEL ?? "chromium",
     headless: true,
     viewport: { width: 1280, height: 1000 },
     trace: "retain-on-failure",
@@ -24,7 +24,7 @@ export default defineConfig({
   webServer: {
     command: `vite preview --host 127.0.0.1 --port ${port} --strictPort`,
     url: `http://127.0.0.1:${port}`,
-    reuseExistingServer: process.env.CI === undefined,
+    reuseExistingServer: false,
     timeout: 30000,
   },
 });

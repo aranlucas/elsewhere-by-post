@@ -68,7 +68,7 @@ pnpm test        # engine, storage and custom-map unit tests
 pnpm test:e2e    # build, then Playwright against the production preview
 ```
 
-Browser tests use an installed Chrome by default, in an isolated profile. On a fresh Linux machine, install the browser system libraries once with `pnpm exec playwright install-deps chromium`.
+Playwright uses bundled Chromium by default. Install it with `pnpm exec playwright install --no-shell chromium` or set `PLAY_BROWSER_CHANNEL=chrome` to use installed Chrome. Keep port 4187 free so Playwright can start its own preview. On a fresh Linux machine, install the browser system libraries once with `pnpm exec playwright install-deps chromium`.
 
 Run `pnpm check:ci` for the full local CI suite (about a minute with cached browsers). It runs `pnpm check`, checks the production build with a Cloudflare deploy dry run, installs both Chromium builds, then runs Playwright and the deterministic journeys. It does not deploy, test a live Worker or upload evidence.
 
