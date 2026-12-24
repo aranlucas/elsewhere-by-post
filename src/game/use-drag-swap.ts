@@ -59,10 +59,11 @@ export function useDragSwap({ canMove, onSwap }: DragSwapOptions) {
 
     const target = tileIndexAt(event.clientX, event.clientY);
 
-    setDrag({
-      from: current.at,
-      over: target !== null && target !== current.at && canMove(target) ? target : null,
-    });
+    const from = current.at;
+    const over = target !== null && target !== from && canMove(target) ? target : null;
+
+    // Most moves stay over the same card. Keeping the state object skips rendering the journey.
+    setDrag((shown) => (shown?.from === from && shown.over === over ? shown : { from, over }));
   });
 
   useDocumentEvent("pointerup", (event) => {
