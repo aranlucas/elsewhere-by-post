@@ -10,7 +10,8 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   plugins: [
     react(),
-    cloudflare(),
+    // There is no Worker script to debug, and servers that start together can pick the same port.
+    cloudflare({ inspectorPort: false }),
     VitePWA({
       integration: {
         configureOptions(config) {
