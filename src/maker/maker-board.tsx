@@ -61,6 +61,11 @@ export function MakerBoard({ level, selected, preview, boardRef, onSelect }: Mak
                     echoActive={graph[index].some((edge) => edge.type === "echo")}
                   />
                 </span>
+                {card.stamp ? (
+                  <span className="stamp" aria-hidden="true">
+                    ✳
+                  </span>
+                ) : null}
               </span>
               <span className="tile-caption">
                 <span>{card.name}</span>
@@ -70,11 +75,6 @@ export function MakerBoard({ level, selected, preview, boardRef, onSelect }: Mak
             {card.locked ? (
               <span className="pin-label" aria-hidden="true">
                 ⌖ PINNED
-              </span>
-            ) : null}
-            {card.stamp ? (
-              <span className="stamp" aria-hidden="true">
-                ✳
               </span>
             ) : null}
           </div>

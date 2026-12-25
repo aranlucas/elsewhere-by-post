@@ -422,10 +422,11 @@ h2 {
   border-radius: 2px;
   pointer-events: none;
 }
+/* Pinned to the picture, so a name that wraps never slides under it. */
 .stamp {
   position: absolute;
-  bottom: 36px;
-  left: 12px;
+  bottom: 6px;
+  left: 6px;
   border: 2px dotted #f9edc8;
   background: #a86645;
   color: #fff4d6;
@@ -1109,8 +1110,6 @@ kbd {
     letter-spacing: 0.7px;
   }
   .stamp {
-    bottom: 43px;
-    left: 10px;
     width: 23px;
     height: 23px;
     font-size: 15px;
