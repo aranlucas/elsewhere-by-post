@@ -21,7 +21,7 @@ app() { export HOME=$RUN/home; exec node_modules/.bin/portless run --no-worktree
 family() { local p; for p in "$@"; do echo "$p"; family $(pgrep -P "$p"); done; }
 alive() { ps -o pid=,lstart= -p "$(paste -sd, - < "$1")"; }
 launch() {
-  mkdir -p "$EVIDENCE" "$RUN/home" && HOME=$RUN/home pnpm install --frozen-lockfile --store-dir "$STORE" < /dev/null &&
+  mkdir -p "$EVIDENCE" "$RUN/home" && HUSKY=0 HOME=$RUN/home pnpm install --frozen-lockfile --store-dir "$STORE" < /dev/null &&
     HOME=$RUN/home pnpm build && HOME=$RUN/home npm install --silent --prefix "$RUN/cli" @playwright/cli@0.1.27 || return 1
   export PORTLESS_PORT=$(node -e 'const s=require("net").createServer().listen(0,"127.0.0.1",()=>{console.log(s.address().port);s.close()})')
   app > "$EVIDENCE/app.log" 2>&1 < /dev/null & APP=$!
@@ -46,7 +46,7 @@ doctor() {
   portless doctor > "$EVIDENCE/portless.txt" || { echo "FAILED: the proxy is not ours"; return 1; }
   [ -n "$port" ] || { echo "FAILED: the route is not ours"; return 1; }
   grep -qx "$(lsof -nP -t -iTCP@127.0.0.1:$port -sTCP:LISTEN)" "$RUN/pids" || { echo "FAILED: the server is not ours"; return 1; }
-  [ -f $built ] && [ -z "$(find src public index.html package.json pnpm-lock.yaml tsconfig.json vite.config.ts cloudflare.config.ts -newer $built)" ] || { echo "FAILED: the build is older than the source"; return 1; }
+  [ -f $built ] && [ -z "$(find src public index.html package.json pnpm-lock.yaml tsconfig.json vite.config.ts cloudflare.config.ts -newer $built 2>&1)" ] || { echo "FAILED: the build is older than the source, or a source file is missing"; return 1; }
   curl -sf "$URL/" | cmp -s - $built || { echo "FAILED: the page is not this checkout's build"; return 1; }
   CHECKED=$PWD; echo "doctor passed"
 }
@@ -59,7 +59,8 @@ Only `doctor passed` lets the helpers run. Run it again after any edit.
 
 ```sh
 cli() { (cd "$EVIDENCE" && HOME=$RUN/home "$RUN/cli/node_modules/.bin/playwright-cli" -s="${RUN##*/}" "$@"); }
-pw() { [ -n "$CHECKED" ] || { echo "FAILED: run Doctor first"; return 1; }; cli "$@"; }
+ready() { [ -n "$CHECKED" ] || { echo "FAILED: run Doctor first" >&2; return 1; }; }
+pw() { ready && cli "$@"; }
 quiet() { local out; out=$(pw --raw "$@") || { echo "FAILED: $*"; echo "$out"; return 1; }; }
 tap() { quiet click "getByRole('button', { name: '$1' })"; }
 look() { pw --raw eval '() => [location.pathname, document.querySelector("#moves")?.textContent, document.querySelector("output")?.textContent, document.querySelectorAll(".journey.complete").length + " delivered", [...document.querySelectorAll(".tile")].map(t => t.dataset.id).join(",")].join(" | ")'; }
@@ -85,7 +86,7 @@ Works after a crash too: it stops only processes that this launch recorded.
 ```sh
 cli close
 [ -n "$APP" ] && { kill $APP; wait $APP; } 2> /dev/null
-portless proxy stop
+[ -s "$RUN/portless/proxy.pid" ] && portless proxy stop   # without that file it would stop any proxy on the port
 left() { [ -f "$RUN/started" ] && alive "$RUN/pids" | grep -Fxf "$RUN/started" | awk '{ print $1 }'; }
 for p in $(left); do kill "$p"; done
 for i in $(seq 20); do [ -z "$(left)" ] && break; sleep 0.5; done
@@ -93,7 +94,7 @@ for i in $(seq 20); do [ -z "$(left)" ] && break; sleep 0.5; done
 ls "$EVIDENCE"; echo "evidence: $EVIDENCE"; git status --short
 ```
 
-Expect `Proxy stopped.` and `all stopped`. Keep `$EVIDENCE`. The checkout must show only your own changes.
+Expect `all stopped`, after `Proxy stopped.` if the app had started. Keep `$EVIDENCE`. The checkout must show only your own changes.
 
 ## Report
 
