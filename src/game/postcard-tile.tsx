@@ -77,6 +77,11 @@ export function PostcardTile(props: PostcardTileProps) {
           <span className="rotating-art" style={{ transform: `rotate(${tile.rotation * 90}deg)` }}>
             <PostcardArt card={card} connectedPorts={connected} echoActive={echoActive} />
           </span>
+          {card.stamp ? (
+            <span className={classes("stamp", stamped && "collected")} aria-hidden="true">
+              {stamped ? "✓" : "✳"}
+            </span>
+          ) : null}
         </span>
         {props.unmatchedRoad === undefined ? null : (
           <span
@@ -111,11 +116,6 @@ export function PostcardTile(props: PostcardTileProps) {
           ↻
         </button>
       )}
-      {card.stamp ? (
-        <span className={classes("stamp", stamped && "collected")} aria-hidden="true">
-          {stamped ? "✓" : "✳"}
-        </span>
-      ) : null}
     </div>
   );
 }
