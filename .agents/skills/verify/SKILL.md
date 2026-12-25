@@ -7,66 +7,95 @@ description: Verify Elsewhere, by Post by playing the production build in a head
 
 `pnpm check:ci` covers the suites. This plays the built game. No secrets are needed.
 
+Run everything from the repository root in one zsh or bash shell.
+
 ## Launch
 
+The production build runs through portless with a private proxy and a scratch home folder. The dev server has no service worker. Two runs can share a machine from two checkouts.
+
 ```sh
-OUT=$(mktemp -d); echo $OUT
-pnpm install --frozen-lockfile && pnpm build
-node_modules/.bin/vite preview --host 127.0.0.1 --port 4189 --strictPort > $OUT/app.log 2>&1 & echo $! > $OUT/app.pid
-curl -s -o /dev/null -w '%{http_code}\n' --retry 20 --retry-delay 1 --retry-connrefused http://127.0.0.1:4189/
-pw() { (cd $OUT && npx -y @playwright/cli@latest -s=elsewhere "$@"); }
-tap() { pw --raw click "getByRole('button', { name: '$1' })"; }
-look() { pw --raw eval '() => [location.pathname, document.querySelector("#moves")?.textContent, document.querySelector("output")?.textContent, document.querySelectorAll(".journey.complete").length + " delivered", [...document.querySelectorAll(".tile")].map(t => t.dataset.id).join(",")].join(" | ")'; }
-arrive() { pw --raw run-code 'async page => { await page.getByText("Delivered. Beautifully improbable.").first().waitFor({ timeout: 20000 }) }'; }
-pw open http://127.0.0.1:4189/
+EVIDENCE=${VERIFY_EVIDENCE:-$(mktemp -d)}; RUN=$(mktemp -d); NAME=verify.elsewhere-by-post; STORE=$(pnpm store path); APP=; CHECKED=
+export PORTLESS_STATE_DIR=$RUN/portless PORTLESS_HTTPS=0 PORTLESS_SYNC_HOSTS=0 CLOUDFLARE_DEV_REGISTRY_PATH=$RUN/registry
+portless() { HOME=$RUN/home node_modules/.bin/portless "$@"; }
+app() { export HOME=$RUN/home; exec node_modules/.bin/portless run --no-worktree --name $NAME node_modules/.bin/vite preview; }
+family() { local p; for p in "$@"; do echo "$p"; family $(pgrep -P "$p"); done; }
+alive() { ps -o pid=,lstart= -p "$(paste -sd, - < "$1")"; }
+launch() {
+  mkdir -p "$EVIDENCE" "$RUN/home" && HUSKY=0 HOME=$RUN/home pnpm install --frozen-lockfile --store-dir "$STORE" < /dev/null &&
+    HOME=$RUN/home pnpm build && HOME=$RUN/home npm install --silent --prefix "$RUN/cli" @playwright/cli@0.1.27 || return 1
+  export PORTLESS_PORT=$(node -e 'const s=require("net").createServer().listen(0,"127.0.0.1",()=>{console.log(s.address().port);s.close()})')
+  app > "$EVIDENCE/app.log" 2>&1 < /dev/null & APP=$!
+  URL=$(portless get $NAME --no-worktree)
+  curl -sf -o /dev/null -w '%{http_code}' --retry 40 --retry-delay 1 --retry-all-errors "$URL/"; local ok=$?
+  [ -s "$RUN/portless/proxy.pid" ] || { echo "the proxy port was taken"; ok=1; }
+  family $APP $(cat "$RUN/portless/proxy.pid") > "$RUN/pids"; alive "$RUN/pids" > "$RUN/started"
+  return $ok
+}
+launch; echo " launch $?"
 ```
 
-Ready when curl prints `200` and `look` says "Ready when you are." Always test a build: the dev server has no service worker. A new shell needs `OUT` and the functions again; the browser session survives.
+`200 launch 0` means the app answers. If not, read `$EVIDENCE/app.log` and go to Clean up.
+
+## Doctor
+
+```sh
+doctor() {
+  CHECKED=
+  local built=.cloudflare/output/v1/workers/default/assets/index.html
+  local port=$(portless list --json | jq -r --arg route "$NAME.localhost $APP" '.routes[] | select("\(.hostname) \(.pid)" == $route).port')
+  portless doctor > "$EVIDENCE/portless.txt" || { echo "FAILED: the proxy is not ours"; return 1; }
+  [ -n "$port" ] || { echo "FAILED: the route is not ours"; return 1; }
+  grep -qx "$(lsof -nP -t -iTCP@127.0.0.1:$port -sTCP:LISTEN)" "$RUN/pids" || { echo "FAILED: the server is not ours"; return 1; }
+  [ -f $built ] && [ -z "$(find src public index.html package.json pnpm-lock.yaml tsconfig.json vite.config.ts cloudflare.config.ts -newer $built 2>&1)" ] || { echo "FAILED: the build is older than the source, or a source file is missing"; return 1; }
+  curl -sf "$URL/" | cmp -s - $built || { echo "FAILED: the page is not this checkout's build"; return 1; }
+  CHECKED=$PWD; echo "doctor passed"
+}
+doctor
+```
+
+Only `doctor passed` lets the helpers run. Run it again after any edit.
+
+## Helpers
+
+```sh
+cli() { (cd "$EVIDENCE" && HOME=$RUN/home "$RUN/cli/node_modules/.bin/playwright-cli" -s="${RUN##*/}" "$@"); }
+ready() { [ -n "$CHECKED" ] || { echo "FAILED: run Doctor first" >&2; return 1; }; }
+pw() { ready && cli "$@"; }
+quiet() { local out; out=$(pw --raw "$@") || { echo "FAILED: $*"; echo "$out"; return 1; }; }
+tap() { quiet click "getByRole('button', { name: '$1' })"; }
+look() { pw --raw eval '() => [location.pathname, document.querySelector("#moves")?.textContent, document.querySelector("output")?.textContent, document.querySelectorAll(".journey.complete").length + " delivered", [...document.querySelectorAll(".tile")].map(t => t.dataset.id).join(",")].join(" | ")'; }
+arrive() { quiet run-code 'async page => { await page.getByText("Delivered. Beautifully improbable.").first().waitFor({ timeout: 20000 }) }' && look; }
+fresh() { quiet goto "$URL/"; quiet localstorage-clear; quiet goto "$URL/journeys/${1:-1}"; look; }
+quiet open "$URL/"; look
+```
+
+`look` prints the path, the moves, the message, the delivered journeys and the order of the cards. It must start with `/journeys/1 | 0 moves | Ready when you are.` `fresh 2` opens journey 2 with nothing saved. Any `FAILED:` line is a finding.
 
 ## Drive
 
-```sh
-# A broken road: "A road is waiting to meet."
-tap 'Send the courier' && look
-# Two turns fix journey 1: "2 moves", "Delivered.", "1 delivered"
-tap 'Turn Little lighthouse clockwise' && tap 'Turn Little lighthouse clockwise' && tap 'Send the courier' && arrive && look
-# Reload keeps the moves and the delivery; undo goes back to "1 move"
-pw --raw reload && look && pw --raw press u && look
-# Swap two cards in journey 2: the last list changes order
-pw --raw goto http://127.0.0.1:4189/journeys/2 && look
-pw --raw click '.tile[data-at="1"] .tile-select' && pw --raw click '.tile[data-at="2"] .tile-select' && look
-pw screenshot --full-page --filename=board.png
-# Make a map, shuffle it, let the nudges solve it, deliver it at /journeys/yours
-pw --raw goto http://127.0.0.1:4189/maker && pw --raw fill "getByLabel('Your map’s title')" 'Verify world'
-tap 'Shuffle & play my map' && tap 'A little nudge'
-pw --raw run-code 'async page => { for (let i = 0; i < 40 && await page.getByRole("status").textContent() !== "Your journey is ready."; i++) await page.getByRole("button", { name: "Place one card for me" }).click(); }'
-tap 'Send the courier' && arrive && look
-# Offline: the saved map still loads
-pw network-state-set offline && pw --raw reload && look && pw network-state-set online
-# Phone: true means no sideways scroll
-pw resize 390 844
-pw --raw eval '() => document.documentElement.scrollWidth <= innerWidth'
-pw screenshot --full-page --filename=phone.png
-pw console warning
-```
+[features/README.md](features/README.md) lists each feature. Run the files your change touches, or all three for a change to shared code or the build.
 
-Open both screenshots: roads must line up with the card edges.
+## Evidence
 
-Then try to break your change:
-
-- Drag one card onto another instead of tapping. Drag or tap **Departure**: it must stay put and say "This place is pinned."
-- Press **Stop the courier** halfway, or change journey while it moves. The old trip must not finish in the new journey.
-- Solve journeys 4 to 6 with the nudges. Their echo doors must draw a trail and count once per trip.
-- In the maker, set **Echo door** to "No echo" on one card. **Shuffle & play my map** must be disabled until **Undo edit**.
-- Import a broken JSON file in the maker (click "Import postcard JSON", then `pw upload bad.json`). The draft must survive.
-- Corrupt the save with `pw localstorage-set elsewhere-by-post-v1 bad` and reload. Expect a playable journey with 0 moves and "0 delivered".
+Everything goes in `$EVIDENCE`, outside the repository. Open every screenshot: roads must line up with the card edges. Pair each action with its `look` line, and check saves and exported files as well as the screen.
 
 ## Clean up
 
+Works after a crash too: it stops only processes that this launch recorded.
+
 ```sh
-pw close; kill $(cat $OUT/app.pid)
+cli close
+[ -n "$APP" ] && { kill $APP; wait $APP; } 2> /dev/null
+[ -s "$RUN/portless/proxy.pid" ] && portless proxy stop   # without that file it would stop any proxy on the port
+left() { [ -f "$RUN/started" ] && alive "$RUN/pids" | grep -Fxf "$RUN/started" | awk '{ print $1 }'; }
+for p in $(left); do kill "$p"; done
+for i in $(seq 20); do [ -z "$(left)" ] && break; sleep 0.5; done
+[ -z "$(left)" ] && [ -z "$(pgrep -f "$RUN")" ] && rm -rf "${RUN:?}" && echo "all stopped"
+ls "$EVIDENCE"; echo "evidence: $EVIDENCE"; git status --short
 ```
+
+Expect `all stopped`, after `Proxy stopped.` if the app had started. Keep `$EVIDENCE`. The checkout must show only your own changes.
 
 ## Report
 
-Give each step you ran, the `look` line that proves it, console errors, and the screenshot paths in `$OUT`. If the build or launch failed, quote the error from `$OUT/app.log`.
+Give each step you ran, the `look` line that proves it, console errors and the evidence path. Say what was not covered: the deployed site, sound, real phones and browsers other than Chrome.
