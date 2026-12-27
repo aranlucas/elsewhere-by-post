@@ -1,10 +1,10 @@
 # Elsewhere, by Post
 
-A tiny impossible postcard map. Turn a place, swap the world, deliver a little wonder.
+[Play the six journeys](https://post.lucasarango.space/) · [Make a map](https://post.lucasarango.space/maker)
 
-**Play it:** https://elsewhere-by-post.aranlucas.workers.dev
+Turn and swap postcards to guide a letter from departure to delivery. Collect every stamp and cross each pair of **echo doors** once. Take as long as you like. There’s no timer or penalty for trying a different route.
 
-Turn and swap illustrated postcards to build a route from departure to delivery that collects every stamp and crosses each pair of **echo doors** once. There is no clock or failure penalty. Make your own map at `/maker`.
+![A sealed letter follows a golden road across three illustrated postage stamps.](public/cover.jpg)
 
 ## Run locally
 

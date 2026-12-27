@@ -39,7 +39,7 @@ export default defineConfig({
       // `public/manifest.webmanifest` is served as-is.
       manifest: false,
       workbox: {
-        globPatterns: ["**/*.{html,js,css,svg,webmanifest}"],
+        globPatterns: ["**/*.{html,js,css,svg,png,webmanifest}"],
         navigateFallback: "/index.html",
         cleanupOutdatedCaches: true,
         // Take over the open page on first visit so it keeps working offline.
