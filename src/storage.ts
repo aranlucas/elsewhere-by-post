@@ -12,6 +12,7 @@ const boardSchema = z.array(z.object({ id: z.string(), rotation: z.int().min(0).
 const historyEntrySchema = z.object({ board: boardSchema, moves: z.int().min(0) });
 
 const levelSaveSchema = z.object({
+  shuffledStart: boardSchema.nullable().catch(null),
   board: boardSchema,
   moves: z.int().min(0).catch(0),
   history: z.array(historyEntrySchema.nullable().catch(null)).catch([]),
@@ -40,7 +41,13 @@ function decodeLevel(level: Level, saved: SavedLevel | null | undefined): LevelS
     .slice(-GAME_HISTORY_LIMIT)
     .flatMap((entry) => (entry && validBoard(level, entry.board) ? [entry] : []));
 
-  return { board: saved.board, moves: saved.moves, history };
+  const desk: LevelSave = { board: saved.board, moves: saved.moves, history };
+
+  if (saved.shuffledStart && validBoard(level, saved.shuffledStart)) {
+    desk.shuffledStart = saved.shuffledStart;
+  }
+
+  return desk;
 }
 
 export function decodeSave(raw: string | null | undefined, levels: Level[]): SaveData {
