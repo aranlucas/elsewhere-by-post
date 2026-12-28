@@ -109,3 +109,20 @@ test("bad slots, levels, completions and history cannot poison a saved desk", ()
   expect(saved.levels[LEVELS[1].id]).toBe(undefined);
   expect(saved.levels[LEVELS[2].id]).toBe(undefined);
 });
+
+test("a damaged or foreign shuffled start leaves progress and undo intact", () => {
+  const level = LEVELS[0];
+
+  const desk = {
+    board: level.solution,
+    moves: 2,
+    history: [{ board: level.initial, moves: 0 }],
+  };
+
+  for (const shuffledStart of ["broken", LEVELS[1].initial]) {
+    const save = freshSave();
+    const levels = { [level.id]: { ...desk, shuffledStart } };
+    const restored = decodeSave(JSON.stringify({ ...save, levels }), LEVELS);
+    expect(restored.levels[level.id]).toEqual(desk);
+  }
+});

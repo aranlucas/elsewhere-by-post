@@ -3,18 +3,13 @@ import { useLayoutEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { prefersReducedMotion } from "../browser.ts";
 import { changeBoard, copyBoard, equalBoards, remixBoard } from "../engine.ts";
-import type { Action, Board, HistoryEntry, Level, LevelSave } from "../types.ts";
+import type { Action, Board, Level, LevelSave } from "../types.ts";
 import { captureFlip, playFlip } from "./flip.ts";
 import type { Flip } from "./flip.ts";
 
-export interface Desk {
-  board: Board;
-  moves: number;
-  history: HistoryEntry[];
-}
-
-export function savedDesk(saved: LevelSave | undefined, level: Level): Desk {
+export function savedDesk(saved: LevelSave | undefined, level: Level): LevelSave {
   return {
+    shuffledStart: saved?.shuffledStart,
     board: copyBoard(saved?.board ?? level.initial),
     moves: saved?.moves ?? 0,
     history: saved?.history ?? [],
@@ -30,9 +25,9 @@ const shuffleSeed = () => Date.now();
  */
 export function useDesk(
   level: Level,
-  initial: () => Desk,
+  initial: () => LevelSave,
   boardRef: RefObject<HTMLElement | null>,
-  onChange: (desk: Desk) => void,
+  onChange: (desk: LevelSave) => void,
 ) {
   const [desk, setDesk] = useState(initial);
   const [selected, setSelected] = useState<number | null>(null);
@@ -47,7 +42,7 @@ export function useDesk(
     }
   }, [boardRef, desk.board]);
 
-  function change(next: Desk, turnDelta: number | null) {
+  function change(next: LevelSave, turnDelta: number | null) {
     flip.current = captureFlip(boardRef.current, desk.board, turnDelta);
     setDesk(next);
     onChange(next);
@@ -63,6 +58,7 @@ export function useDesk(
 
     change(
       {
+        ...desk,
         board: next,
         moves: desk.moves + 1,
         history: [...desk.history, { board: copyBoard(desk.board), moves: desk.moves }].slice(
@@ -85,19 +81,23 @@ export function useDesk(
       return false;
     }
 
-    change({ ...previous, history: desk.history.slice(0, -1) }, null);
+    change({ ...desk, ...previous, history: desk.history.slice(0, -1) }, null);
     setSelected(null);
 
     return true;
   }
 
   function reset() {
-    change({ board: copyBoard(level.initial), moves: 0, history: [] }, null);
+    change(
+      { ...desk, board: copyBoard(desk.shuffledStart ?? level.initial), moves: 0, history: [] },
+      null,
+    );
     setSelected(null);
   }
 
   function remix() {
-    change({ board: remixBoard(level, shuffleSeed()), moves: 0, history: [] }, null);
+    const shuffledStart = remixBoard(level, shuffleSeed());
+    change({ shuffledStart, board: copyBoard(shuffledStart), moves: 0, history: [] }, null);
     setSelected(null);
   }
 

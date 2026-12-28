@@ -85,6 +85,7 @@ export interface HistoryEntry {
 export const GAME_HISTORY_LIMIT = 100;
 
 export interface LevelSave {
+  shuffledStart?: Board;
   board: Board;
   moves: number;
   history: HistoryEntry[];

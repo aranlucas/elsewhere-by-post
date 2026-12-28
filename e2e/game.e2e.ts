@@ -105,6 +105,36 @@ test("a delivered map can be replayed and reshuffled into another solvable journ
   await expect(page.getByRole("status")).toHaveText(DELIVERED);
 });
 
+test("reset keeps the shuffled start across journeys, reload and undo", async ({
+  completedJourney: page,
+}) => {
+  await page.reload();
+  await page.getByRole("button", { name: "Send the courier" }).click();
+  const shuffle = page.getByRole("button", { name: "Shuffle this map again" });
+  await expect(shuffle).toBeVisible({ timeout: 15000 });
+  await page.clock.setFixedTime(new Date(0));
+  await shuffle.click();
+  const start = await shownBoard(page);
+  expect(start).not.toEqual(LEVELS[5].initial);
+
+  const turn = page.getByRole("button", { name: /^Turn .* clockwise$/u }).first();
+  await turn.click();
+  const afterTurn = await shownBoard(page);
+  await turn.click();
+  await openJourney(page, 0);
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect.poll(() => shownBoard(page)).toEqual(LEVELS[0].initial);
+  await openJourney(page, 5);
+  await page.reload();
+  await page.locator("#undo").click();
+  await expect.poll(() => shownBoard(page)).toEqual(afterTurn);
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect.poll(() => shownBoard(page)).toEqual(start);
+  await expect(page.locator("#moves")).toHaveText("0 moves");
+  await expect(page.locator("#undo")).toBeDisabled();
+  await expect(page.locator(".journey.complete")).toHaveCount(6);
+});
+
 test("drag swaps postcards and pinned cards remain fixed", async ({ page }) => {
   await page.goto("/");
   await openJourney(page, 1);
