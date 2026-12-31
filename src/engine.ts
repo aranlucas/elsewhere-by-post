@@ -238,7 +238,6 @@ export function traceJourney(level: Puzzle, board: Board): Journey {
       (echo) => !(end.echoes & (1 << echoPairs.indexOf(echo))),
     ),
     reachedGoal: end.at === goal,
-    exploredStates: seen.size,
   };
 }
 
