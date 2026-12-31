@@ -74,7 +74,6 @@ export interface Journey {
   usedEchoes: EchoColor[];
   missingEchoes: EchoColor[];
   reachedGoal: boolean;
-  exploredStates: number;
 }
 
 export interface HistoryEntry {

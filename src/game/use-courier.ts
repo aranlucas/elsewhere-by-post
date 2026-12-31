@@ -18,7 +18,7 @@ export interface Trip {
   trail: Trail | null;
 }
 
-export const IDLE_TRIP: Trip = {
+const IDLE_TRIP: Trip = {
   busy: false,
   journey: null,
   collected: [],

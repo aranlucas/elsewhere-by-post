@@ -5,7 +5,7 @@ export interface Point {
   y: number;
 }
 
-export interface TrailPath {
+interface TrailPath {
   key: string;
   className: string;
   d: string;

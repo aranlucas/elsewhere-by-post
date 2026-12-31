@@ -9,7 +9,7 @@ export interface Status {
   unmatchedRoad?: Direction;
 }
 
-export const status = (text: string, detail = "", mood: Status["mood"] = ""): Status => ({
+const status = (text: string, detail = "", mood: Status["mood"] = ""): Status => ({
   text,
   detail,
   mood,

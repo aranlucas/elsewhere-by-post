@@ -29,7 +29,6 @@
   },
   "devDependencies": {
     "@aranlucas/oxforge": "^0.4.0",
-    "@aranlucas/oxlint-plugin-anti-slop": "0.1.4",
     "@axe-core/playwright": "^4.14.1",
     "@cloudflare/vite-plugin": "2.2.3",
     "@e2e-dev/web": "0.17.2",

@@ -1,7 +1,7 @@
 import { MAX_MAP_BYTES, parseMap } from "../custom-map.ts";
 import type { PostcardMap } from "../custom-map.ts";
 
-export function mapFileName(title: string): string {
+function mapFileName(title: string): string {
   return `elsewhere-${title
     .toLowerCase()
     .replaceAll(/[^a-z0-9]+/gu, "-")
