@@ -205,9 +205,6 @@ importers:
       '@aranlucas/oxforge':
         specifier: ^0.4.0
         version: 0.4.0(oxfmt@0.85.0)(oxlint-tsgolint@7.1.2000)(oxlint@1.100.0(oxlint-tsgolint@7.1.2000))
-      '@aranlucas/oxlint-plugin-anti-slop':
-        specifier: 0.1.4
-        version: 0.1.4(oxlint@1.100.0(oxlint-tsgolint@7.1.2000))
       '@axe-core/playwright':
         specifier: ^4.14.1
         version: 4.14.1(playwright-core@1.66.1)
@@ -307,15 +304,6 @@ packages:
     engines: {node: '>=22.18.0'}
     peerDependencies:
       oxlint: '>=1.78.0'
-    peerDependenciesMeta:
-      oxlint:
-        optional: true
-
-  '@aranlucas/oxlint-plugin-anti-slop@0.1.4':
-    resolution: {integrity: sha512-LVKFgCV2ds8l4R8PXfcsLE/0wJQ6xjsl0zKxZ7XLy19hdmuMeJmgvKPEVvj+7ZdAiEzQ0FYZ4knfrPFblYbCrg==}
-    engines: {node: '>=22.18.0'}
-    peerDependencies:
-      oxlint: ^1.89.0
     peerDependenciesMeta:
       oxlint:
         optional: true
@@ -3601,12 +3589,6 @@ snapshots:
       oxlint-tsgolint: 7.1.2000
 
   '@aranlucas/oxlint-plugin-anti-slop@0.1.2(oxlint@1.100.0(oxlint-tsgolint@7.1.2000))':
-    dependencies:
-      '@oxlint/plugins': 1.99.0
-    optionalDependencies:
-      oxlint: 1.100.0(oxlint-tsgolint@7.1.2000)
-
-  '@aranlucas/oxlint-plugin-anti-slop@0.1.4(oxlint@1.100.0(oxlint-tsgolint@7.1.2000))':
     dependencies:
       '@oxlint/plugins': 1.99.0
     optionalDependencies:
