@@ -51,6 +51,8 @@ export function useSession(
   return {
     completed,
     sound,
+    /** The current preference, for a courier that left before it changed. */
+    soundOn: (): boolean => save.current.sound,
     message: saved ? (offline ? OFFLINE : SAVED) : UNSAVED,
     deskFor: (levelId: string): LevelSave | undefined => save.current.levels[levelId],
     /** Remembers the open journey, so `/` returns to it. */

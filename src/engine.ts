@@ -276,6 +276,8 @@ export function nextHint(level: Puzzle, board: Board): Action | null {
   return { type: "swap", at, to: board.findIndex((tile) => tile.id === targetId) };
 }
 
+const SHUFFLE_ATTEMPTS = 50;
+
 export function remixBoard(level: Puzzle, seed: number): Board {
   const board = copyBoard(level.solution);
   let state = seed >>> 0;
@@ -288,21 +290,24 @@ export function remixBoard(level: Puzzle, seed: number): Board {
 
   const mutable = board.flatMap((tile, i) => (definition(level, tile.id).locked ? [] : [i]));
 
-  for (let i = mutable.length - 1; i > 0; i--) {
-    const a = mutable[i];
-    const b = mutable[random(i + 1)];
-
-    [board[a], board[b]] = [board[b], board[a]];
-  }
-
-  for (const i of mutable) {
-    board[i].rotation = random(4);
-  }
-
   // Avoid accidentally serving an already solved shuffle.
-  if (traceJourney(level, board).success) {
-    return copyBoard(level.initial);
+  for (let attempt = 0; attempt < SHUFFLE_ATTEMPTS; attempt++) {
+    for (let i = mutable.length - 1; i > 0; i--) {
+      const a = mutable[i];
+      const b = mutable[random(i + 1)];
+
+      [board[a], board[b]] = [board[b], board[a]];
+    }
+
+    for (const i of mutable) {
+      board[i].rotation = random(4);
+    }
+
+    if (!traceJourney(level, board).success) {
+      return board;
+    }
   }
 
-  return board;
+  // Some custom maps deliver however their cards are arranged.
+  return copyBoard(level.initial);
 }

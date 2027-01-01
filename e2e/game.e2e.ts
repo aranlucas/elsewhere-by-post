@@ -208,3 +208,53 @@ test("each journey has a URL, so links, reloads and back/forward work", async ({
   await page.goto("/maker.html");
   await expect(page).toHaveURL(/\/maker$/u);
 });
+
+test("sending from a postcard keeps keyboard focus there, even while P is held", async ({
+  page,
+}) => {
+  await page.goto("/journeys/1");
+  const lighthouse = page.locator('.tile[data-at="1"] .tile-select');
+  await lighthouse.focus();
+  await page.keyboard.down("p");
+  await page.keyboard.down("p");
+  await expect(page.getByRole("button", { name: "Stop the courier" })).toBeVisible();
+  await expect(lighthouse).toBeDisabled();
+  await page.keyboard.press("r");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("status")).toHaveText("A road is waiting to meet.");
+  await expect(page.locator("#moves")).toHaveText("0 moves");
+  await expect(page.locator(".tile.selected")).toHaveCount(0);
+  await expect(lighthouse).toBeFocused();
+  await page.keyboard.press("r");
+  await expect(page.locator("#moves")).toHaveText("1 move");
+});
+
+test("turning sound off silences a courier already on its way, and shortcuts still work", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    // Called with the AudioContext receiver below.
+    // eslint-disable-next-line typescript/unbound-method
+    const original = AudioContext.prototype.createOscillator;
+    document.addEventListener("DOMContentLoaded", () => {
+      document.documentElement.dataset.notes = "0";
+    });
+    AudioContext.prototype.createOscillator = function () {
+      const { dataset } = document.documentElement;
+      dataset.notes = String(Number(dataset.notes) + 1);
+
+      return original.call(this);
+    };
+  });
+  await page.goto("/journeys/1");
+  const turn = page.getByRole("button", { name: "Turn Little lighthouse clockwise" });
+  await turn.click();
+  await turn.click();
+  const sound = page.getByLabel("Soft sounds");
+  await sound.check();
+  await expect(page.locator("html")).toHaveAttribute("data-notes", "1");
+  await page.keyboard.press("p");
+  await sound.uncheck();
+  await expect(page.getByRole("status")).toHaveText(DELIVERED);
+  await expect(page.locator("html")).toHaveAttribute("data-notes", "1");
+});

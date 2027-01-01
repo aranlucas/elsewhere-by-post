@@ -67,7 +67,8 @@ export function PostcardTile(props: PostcardTileProps) {
         aria-label={describe(card, tile, ports, echoActive)}
         aria-describedby={props.unmatchedRoad === undefined ? undefined : "status-detail"}
         aria-pressed={selected}
-        disabled={busy}
+        // `disabled` would drop keyboard focus, and the player's place, on every send.
+        aria-disabled={busy}
         onClickCapture={props.onClickCapture}
         onClick={() => {
           props.onSelect(at);
@@ -107,7 +108,7 @@ export function PostcardTile(props: PostcardTileProps) {
           className="tile-turn"
           data-at={at}
           aria-label={`Turn ${card.name} clockwise`}
-          disabled={busy}
+          aria-disabled={busy}
           onClickCapture={props.onClickCapture}
           onClick={() => {
             props.onTurn(at);
