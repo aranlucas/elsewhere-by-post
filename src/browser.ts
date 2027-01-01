@@ -41,7 +41,7 @@ export function arrowNeighbor(
 }
 
 export const isTextEntry = (target: EventTarget | null): boolean =>
-  target instanceof HTMLElement && /INPUT|TEXTAREA|SELECT/u.test(target.tagName);
+  target instanceof HTMLElement && target.matches("input:not([type=checkbox]), textarea, select");
 
 export const prefersReducedMotion = (): boolean =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;

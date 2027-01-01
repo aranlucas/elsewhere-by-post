@@ -41,7 +41,7 @@ export function useMapDraft(
       return false;
     }
 
-    if (JSON.stringify(candidate) === JSON.stringify(map)) {
+    if (JSON.stringify(next) === JSON.stringify(normalizeMap(map))) {
       return true;
     }
 

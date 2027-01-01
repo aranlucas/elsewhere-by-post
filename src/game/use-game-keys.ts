@@ -45,7 +45,11 @@ export function useGameKeys(options: GameKeysOptions): void {
         return;
       case "p":
         event.preventDefault();
-        options.onSend();
+
+        // Sending again recalls the courier, so a held key must count once.
+        if (!event.repeat) {
+          options.onSend();
+        }
 
         return;
       case "escape":

@@ -30,7 +30,8 @@ button {
   cursor: pointer;
   color: inherit;
 }
-button:disabled {
+button:disabled,
+button[aria-disabled="true"] {
   cursor: default;
   opacity: 0.38;
 }
@@ -58,10 +59,10 @@ button:focus-visible {
   position: relative;
   z-index: 5;
 }
-button:hover:not(:disabled) {
+button:hover:not(:disabled, [aria-disabled="true"]) {
   filter: brightness(0.96);
 }
-button:active:not(:disabled) {
+button:active:not(:disabled, [aria-disabled="true"]) {
   transform: translateY(1px);
 }
 [hidden] {
@@ -335,7 +336,8 @@ h2 {
   width: 100%;
   text-align: left;
 }
-.tile-select:disabled {
+.tile-select:disabled,
+.tile-select[aria-disabled="true"] {
   opacity: 1;
 }
 .art-window {

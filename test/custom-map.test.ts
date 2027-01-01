@@ -170,3 +170,23 @@ test("map revisions and shuffle seeds isolate saves; authored levels leave draft
   authored.cards[1].ports.push(2);
   expect(copy.cards[1].ports).toEqual([3]);
 });
+
+test("a shuffle never starts solved when the map has an unsolved arrangement", () => {
+  const map = exampleMap();
+
+  for (const card of map.cards) {
+    card.echo = null;
+  }
+
+  // Crossroads deliver whichever way they turn, so a shuffle can land on a working route.
+  map.cards[1].ports = [0, 1, 2, 3];
+  map.cards[2].ports = [0, 1, 2, 3];
+  map.cards[4].ports = [];
+  map.cards[4].stamp = false;
+  map.cards[5].ports = [0];
+
+  for (let seed = 1; seed <= 200; seed++) {
+    const level = playableLevel(map, seed);
+    expect(traceJourney(level, level.initial).success, `Solved shuffle ${seed}`).toBe(false);
+  }
+});

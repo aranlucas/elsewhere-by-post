@@ -24,7 +24,7 @@ export function useGame({ levels, levelIndex, session }: JourneySetup) {
   const { visit } = session;
 
   const play = (frequency: number, duration?: number) => {
-    if (session.sound) {
+    if (session.soundOn()) {
       tone(frequency, duration);
     }
   };

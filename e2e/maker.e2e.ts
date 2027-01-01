@@ -225,3 +225,18 @@ test("mapmaker arrow navigation stays within rows and leaves text editing alone"
   await page.keyboard.press("ArrowLeft");
   await expect(page.getByLabel("Your map’s title")).toBeFocused();
 });
+
+test("an edit that leaves the map unchanged does not use up an undo step", async ({ page }) => {
+  await page.goto("/maker");
+  const title = page.getByLabel("Your map’s title");
+  const undo = page.getByRole("button", { name: "Undo edit" });
+  await page.getByRole("button", { name: "Start with the blue echo" }).click();
+  await expect(undo).toBeDisabled();
+  await title.fill("My pocket elsewhere");
+  await title.blur();
+  await title.fill("My pocket elsewhere ");
+  await title.blur();
+  await expect(title).toHaveValue("My pocket elsewhere");
+  await undo.click();
+  await expect(title).toHaveValue(exampleMap().title);
+});
